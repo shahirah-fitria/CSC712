@@ -1,0 +1,1155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Spatial Classroom — Shared 3D Learning</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <script src="/vendor/aframe.min.js"></script>
+  <style>
+    :root {
+      --navy: #0e1738;
+      --navy-card: #162350;
+      --navy-hover: #1e2d63;
+      --blue: #2563eb;
+      --blue-hover: #1d4ed8;
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --border: #e5e9f2;
+      --text: #0f172a;
+      --muted: #64748b;
+      --green: #10b981;
+      --green-bg: #e6f9f1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ================= LOGIN SCREEN ================= */
+    #loginScreen {
+      display: flex;
+      height: 100vh;
+      width: 100vw;
+    }
+    .login-left {
+      width: 45%;
+      background: var(--navy);
+      color: #fff;
+      padding: 40px 56px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+    }
+    .hero-copy h1 {
+      font-size: 46px;
+      line-height: 1.12;
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+    .hero-copy p {
+      font-size: 16px;
+      color: #cbd5e1;
+      line-height: 1.5;
+      max-width: 380px;
+    }
+    .hero-preview {
+      background: #14204a;
+      border-radius: 18px;
+      padding: 24px;
+      max-width: 420px;
+    }
+    .hero-preview-inner {
+      background: #1b2b5e;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .hero-board {
+      background: #fff;
+      color: var(--navy);
+      border-radius: 12px;
+      padding: 22px 16px;
+      text-align: center;
+    }
+    .hero-board h3 {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      margin-bottom: 6px;
+    }
+    .hero-board span {
+      font-size: 12px;
+      color: var(--blue);
+      font-weight: 500;
+    }
+    .avatar-dots {
+      display: flex;
+      gap: 12px;
+      padding-left: 8px;
+    }
+    .avatar-dots span {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .login-footer {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+    }
+
+    .login-right {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .login-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 44px 40px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.03);
+    }
+    .login-card h2 { font-size: 26px; font-weight: 800; margin-bottom: 6px; }
+    .login-card .sub { font-size: 13px; color: var(--muted); margin-bottom: 28px; }
+    .field { margin-bottom: 18px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .field input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+    }
+    .field input:focus { border-color: var(--blue); }
+    .forgot {
+      display: block;
+      text-align: right;
+      font-size: 12px;
+      color: var(--blue);
+      text-decoration: none;
+      margin-top: -10px;
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+    .btn-primary {
+      width: 100%;
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 13px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--blue-hover); }
+    .divider {
+      display: flex;
+      align-items: center;
+      text-align: center;
+      color: #94a3b8;
+      font-size: 11px;
+      margin: 22px 0;
+    }
+    .divider::before, .divider::after {
+      content: "";
+      flex: 1;
+      border-bottom: 1px solid var(--border);
+    }
+    .divider span { padding: 0 12px; }
+    .code-row { display: flex; gap: 10px; }
+    .code-row input { flex: 1; }
+    .btn-outline {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0 22px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-outline:hover { background: #f8fafc; }
+    .signup-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 22px;
+    }
+
+    /* ================= APP SHELL ================= */
+    #appShell {
+      display: none;
+      height: 100vh;
+      width: 100vw;
+    }
+    .sidebar {
+      width: 240px;
+      background: var(--navy);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      padding: 24px 16px;
+      flex-shrink: 0;
+    }
+    .sb-brand { padding: 0 10px 22px; }
+    .sb-brand .t1 { font-size: 17px; font-weight: 800; letter-spacing: 0.03em; }
+    .sb-brand .t2 { font-size: 10px; color: #94a3b8; letter-spacing: 0.08em; margin-top: 2px; }
+    .sb-course {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      margin-bottom: 18px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .sb-course .badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--blue);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .nav-list { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      color: #cbd5e1;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      text-align: left;
+      width: 100%;
+    }
+    .nav-item:hover { background: var(--navy-card); color: #fff; }
+    .nav-item.active { background: #263566; color: #fff; font-weight: 600; }
+
+    .sb-user {
+      background: var(--navy-card);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .avatar-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #dbeafe;
+      color: var(--blue);
+      font-weight: 700;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .sb-user .uname { font-size: 13px; font-weight: 600; }
+    .sb-user .urole { font-size: 11px; color: #94a3b8; }
+
+    /* ================= MAIN CONTENT ================= */
+    .main {
+      flex: 1;
+      padding: 24px 32px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .topbar h1 { font-size: 24px; font-weight: 800; }
+    .topbar p { font-size: 13px; color: var(--muted); margin-top: 3px; }
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .grid-layout {
+      display: grid;
+      grid-template-columns: 1fr 270px;
+      gap: 20px;
+      align-items: start;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .live-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--green);
+      letter-spacing: 0.05em;
+    }
+    .live-pill {
+      background: var(--green-bg);
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 14px;
+      border-radius: 999px;
+    }
+
+    /* ================= EMBEDDED A-FRAME VIEWPORT ================= */
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      height: 390px;
+      background: var(--navy);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    a-scene { width: 100%; height: 100%; }
+    .stage-overlay-top {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 5;
+      pointer-events: none;
+    }
+    .stage-overlay-top > * { pointer-events: auto; }
+    .chip-group { display: flex; gap: 8px; }
+    .stage-btn {
+      background: rgba(20, 32, 74, 0.88);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .stage-btn:hover { background: var(--blue); }
+    .stage-hint {
+      position: absolute;
+      bottom: 12px;
+      right: 14px;
+      background: rgba(14, 23, 56, 0.78);
+      color: #cbd5e1;
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      z-index: 5;
+    }
+
+    /* ================= RIGHT COLUMN WIDGETS ================= */
+    .right-col { display: flex; flex-direction: column; gap: 20px; }
+    .widget-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .widget-sub { font-size: 12px; color: var(--muted); margin-bottom: 16px; }
+    .participant-list { display: flex; flex-direction: column; gap: 12px; }
+    .p-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .p-left { display: flex; align-items: center; gap: 10px; }
+    .p-dot { width: 28px; height: 28px; border-radius: 50%; }
+    .you-badge {
+      background: #e0e7ff;
+      color: var(--blue);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .latency-val {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--green);
+      margin: 6px 0 10px;
+    }
+    .status-pill {
+      display: inline-block;
+      background: var(--green-bg);
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    /* ================= BOTTOM ROW CARDS ================= */
+    .bottom-row {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 20px;
+      margin-top: 20px;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .ctrl-primary {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ctrl-secondary {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ctrl-secondary:hover { background: #f8fafc; }
+    .shared-obj-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 14px;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 12px;
+    }
+    .shared-obj-box:hover { background: #f8fafc; }
+    .obj-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: #dbeafe;
+      display: grid;
+      place-items: center;
+    }
+    .obj-icon-inner {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: var(--blue);
+    }
+
+    /* ================= 3D LEARNING & EXTRA PANELS ================= */
+    .hidden { display: none !important; }
+    .ctrl-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 14px; }
+    .note-banner {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 20px;
+    }
+    .bullet-clean { list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
+    .bullet-clean li::before { content: "• "; color: var(--blue); font-weight: 700; }
+
+    /* Sub-pages (Slides, AI Tutor, Quiz, Analytics, Video) */
+    .subpage-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+    }
+    .slide-deck-preview {
+      background: var(--navy);
+      border-radius: 14px;
+      padding: 28px;
+      color: #fff;
+      margin: 16px 0;
+    }
+    .slide-sheet {
+      background: #fff;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 32px;
+      min-height: 240px;
+    }
+    .chat-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      height: 240px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+      background: #fafbfe;
+    }
+    .msg-ai { background: #e0e7ff; color: var(--navy); padding: 10px 14px; border-radius: 10px; align-self: flex-start; max-width: 80%; font-size: 13.5px; }
+    .msg-me { background: var(--blue); color: #fff; padding: 10px 14px; border-radius: 10px; align-self: flex-end; max-width: 80%; font-size: 13.5px; }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 1. LOGIN VIEW ==================== -->
+  <section id="loginScreen">
+    <div class="login-left">
+      <div class="brand-title">SPATIAL CLASSROOM</div>
+
+      <div class="hero-copy">
+        <h1>Learn together,<br>wherever you are.</h1>
+        <p>A shared 3D learning space for interactive computer networking lessons.</p>
+      </div>
+
+      <div class="hero-preview">
+        <div class="hero-preview-inner">
+          <div class="hero-board">
+            <h3>COMPUTER NETWORKING</h3>
+            <span>Explore • Collaborate • Learn</span>
+          </div>
+        </div>
+        <div class="avatar-dots">
+          <span style="background:#6c8ef2"></span>
+          <span style="background:#4bc0c8"></span>
+          <span style="background:#eeb462"></span>
+        </div>
+      </div>
+
+      <div class="login-footer">BROWSER-BASED • NO HEADSET REQUIRED</div>
+    </div>
+
+    <div class="login-right">
+      <div class="login-card">
+        <h2>Welcome back</h2>
+        <p class="sub">Sign in to continue to your classroom.</p>
+
+        <form id="loginForm">
+          <div class="field"><label for="nameInput">Display name</label><input id="nameInput" type="text" placeholder="e.g. Nur Shahirah" maxlength="32" required></div>
+          <div class="field"><label for="codeInput">Classroom code</label><input id="codeInput" type="text" placeholder="e.g. CSC712" value="CSC712" required></div>
+          <div class="field"><label for="roleInput">Join as</label><select id="roleInput" style="width:100%;padding:12px;border:1px solid var(--border);border-radius:10px"><option value="student">Student</option><option value="lecturer">Lecturer</option></select></div>
+          <div class="field hidden" id="lecturerPasswordField"><label for="lecturerPasswordInput">Lecturer access password</label><input id="lecturerPasswordInput" type="password" autocomplete="current-password" placeholder="Enter lecturer password"></div>
+          <p id="loginError" style="color:#dc2626;font-size:12px;min-height:18px;margin:4px 0"></p>
+          <button type="submit" class="btn-primary" id="joinClassBtn">Join classroom</button>
+        </form>
+
+        <p class="signup-note">New here? Create an account</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. DASHBOARD & 3D VIEW ==================== -->
+  <div id="appShell">
+    <aside class="sidebar">
+      <div class="sb-brand">
+        <div class="t1">SPATIAL</div>
+        <div class="t2">CLASSROOM</div>
+      </div>
+
+      <div class="sb-course">
+        <div class="badge">S</div>
+        <span>Shared Learning</span>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-tab="classroom">⌂  Classroom</button>
+        <button class="nav-item" data-tab="slides">☰  Lecture Slides</button>
+        <button class="nav-item" data-tab="3d">◇  3D Learning</button>
+        <button class="nav-item" data-tab="tutor">✦  AI Tutor</button>
+        <button class="nav-item" data-tab="quiz">✓  Quiz</button>
+        <button class="nav-item" data-tab="analytics">▩  Analytics</button>
+        <button class="nav-item" data-tab="video">▷  Video Learning</button>
+      </nav>
+
+      <div class="sb-user" id="logoutBtn" title="Click to sign out">
+        <div class="avatar-circle" id="sbInitial">N</div>
+        <div>
+          <div class="uname" id="sbName">Nur Student</div>
+          <div class="urole">Student account</div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">Main Virtual Classroom</h1>
+          <p id="pageSub">Your shared learning space • Computer Networking</p>
+        </div>
+        <div class="user-pill">
+          <div class="avatar-circle" id="topInitial">N</div>
+          <span id="topName">Student</span>
+        </div>
+      </header>
+
+      <!-- SHARED 3D GRID (Used by both "Classroom" and "3D Learning" tabs) -->
+      <div id="spatialView">
+        <div class="grid-layout">
+          <div>
+            <div class="card">
+              <div class="card-header" id="classroomCardHeader">
+                <span class="live-label">LIVE CLASSROOM</span>
+                <span class="live-pill">LIVE</span>
+              </div>
+              <div class="hidden" id="modelCardHeader" style="margin-bottom:14px">
+                <div class="widget-title">3D network model</div>
+                <div class="widget-sub" style="margin-bottom:0">Example learning object • Network topology</div>
+              </div>
+
+              <!-- LIVE A-FRAME 3D CANVAS -->
+              <div class="stage-wrap">
+                <div class="stage-overlay-top">
+                  <div class="chip-group" id="slideHud">
+                    <button class="stage-btn" onclick="go(-1)">← Prev</button>
+                    <button class="stage-btn" onclick="go(1)">Next →</button>
+                    <span class="stage-btn" id="slideNo" style="cursor:default">Slide 1/6</span>
+                  </div>
+                  <div class="chip-group">
+                    <button class="stage-btn" onclick="sendObj('rotate', 1)">ROTATE</button>
+                    <button class="stage-btn" onclick="sendObj('zoom')">ZOOM</button>
+                  </div>
+                </div>
+
+                <a-scene embedded background="color: #0e1738" cursor="rayOrigin: mouse" raycaster="objects: .clickable">
+                  <a-assets>
+                    <canvas id="slideCanvas" width="1280" height="720"></canvas>
+                  </a-assets>
+
+                  <a-light type="ambient" intensity="0.9"></a-light>
+                  <a-light type="directional" position="2 4 2" intensity="0.8"></a-light>
+
+                  <!-- Classroom floor -->
+                  <a-plane id="floorPlane" rotation="-90 0 0" width="20" height="20" color="#182452"></a-plane>
+
+                  <!-- Shared Presentation Board -->
+                  <a-plane id="board" position="0 2.25 -4" width="4.8" height="2.7"
+                           material="shader: flat; src: #slideCanvas"></a-plane>
+
+                  <!-- Mode 1: Shared Classroom Cube -->
+                  <a-box id="sharedCube" class="clickable" position="0 0.85 -2.2" width="0.75" height="0.75" depth="0.75"
+                         color="#2563eb"></a-box>
+
+                  <!-- Mode 2: Interactive 3D Network Topology (Router, Switch, PC 01, PC 02) -->
+                  <a-entity id="networkModel" position="0 1.65 -2.5" visible="false">
+                    <!-- Links -->
+                    <a-cylinder position="-0.75 0.35 0" radius="0.025" height="1.5" rotation="0 0 56" color="#6c8ef2"></a-cylinder>
+                    <a-cylinder position="0.75 0.35 0" radius="0.025" height="1.5" rotation="0 0 -56" color="#6c8ef2"></a-cylinder>
+                    <a-cylinder position="-0.75 -0.35 0" radius="0.025" height="1.5" rotation="0 0 -56" color="#6c8ef2"></a-cylinder>
+                    <a-cylinder position="0.75 -0.35 0" radius="0.025" height="1.5" rotation="0 0 56" color="#6c8ef2"></a-cylinder>
+                    <a-cylinder position="0 0 0" radius="0.025" height="1.5" color="#6c8ef2"></a-cylinder>
+
+                    <!-- Router Node -->
+                    <a-sphere class="clickable" position="0 0.75 0" radius="0.32" color="#219ebc"></a-sphere>
+                    <a-text value="ROUTER" align="center" position="0 0.75 0.34" width="2.4" color="#ffffff"></a-text>
+
+                    <!-- Switch Node -->
+                    <a-sphere class="clickable" position="0 -0.75 0" radius="0.32" color="#219ebc"></a-sphere>
+                    <a-text value="SWITCH" align="center" position="0 -0.75 0.34" width="2.4" color="#ffffff"></a-text>
+
+                    <!-- PC 01 Node -->
+                    <a-sphere class="clickable" position="-1.25 0 0" radius="0.32" color="#2563eb"></a-sphere>
+                    <a-text value="PC 01" align="center" position="-1.25 0 0.34" width="2.4" color="#ffffff"></a-text>
+
+                    <!-- PC 02 Node -->
+                    <a-sphere class="clickable" position="1.25 0 0" radius="0.32" color="#2563eb"></a-sphere>
+                    <a-text value="PC 02" align="center" position="1.25 0 0.34" width="2.4" color="#ffffff"></a-text>
+                  </a-entity>
+
+                  <a-camera id="cam" position="0 1.6 0.8"></a-camera>
+                  <a-entity id="others"></a-entity>
+                </a-scene>
+
+                <div class="stage-hint">WASD to move • Drag to look • Click 3D object to sync</div>
+              </div>
+            </div>
+
+            <!-- BOTTOM CONTROLS (Classroom Tab) -->
+            <div class="bottom-row" id="classroomBottom">
+              <div class="card">
+                <div class="widget-title">Classroom controls</div>
+                <div class="widget-sub">Use the controls to participate.</div>
+                <div class="btn-row">
+                  <button class="ctrl-primary" onclick="switchTab('slides')">Lecture slides</button>
+                  <button class="ctrl-secondary" onclick="switchTab('3d')">Explore 3D</button>
+                  <button class="ctrl-secondary" onclick="switchTab('tutor')">Ask AI tutor</button>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="widget-title">Shared object</div>
+                <div class="widget-sub">Select the object to explore it with everyone.</div>
+                <div class="shared-obj-box" onclick="sendObj('rotate', 1)">
+                  <div class="obj-icon"><div class="obj-icon-inner"></div></div>
+                  <div>
+                    <div style="font-size:14px;font-weight:700">Network device model</div>
+                    <div style="font-size:12px;color:var(--muted)">Shared interaction enabled</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- BOTTOM NOTE (3D Learning Tab) -->
+            <div class="note-banner hidden" id="modelNote">
+              Learning note: A network topology describes how devices are connected.
+            </div>
+          </div>
+
+          <!-- RIGHT WIDGET COLUMN -->
+          <div class="right-col">
+            <!-- Classroom Right Widgets -->
+            <div id="classroomRight" style="display:flex;flex-direction:column;gap:20px">
+              <div class="card">
+                <div class="widget-title">Participants</div>
+                <div class="widget-sub" id="countLabel">1 learner in this room</div>
+                <div class="participant-list" id="participantList"></div>
+              </div>
+              <div class="card" id="liveChatCard">
+                <div class="widget-title">Live classroom chat</div>
+                <div class="widget-sub">Messages are visible to everyone in this room.</div>
+                <div id="liveChatMessages" class="chat-box" style="height:190px"></div>
+                <form id="liveChatForm" style="display:flex;gap:8px">
+                  <input id="liveChatInput" type="text" maxlength="500" placeholder="Write a message..." style="min-width:0;flex:1;padding:10px;border:1px solid var(--border);border-radius:9px">
+                  <button class="ctrl-primary" type="submit">Send</button>
+                </form>
+              </div>
+
+              <div class="card">
+                <div class="widget-title">Connection status</div>
+                <div class="widget-sub">Live round-trip latency</div>
+                <div class="latency-val" id="latVal">-- ms</div>
+                <div class="status-pill" id="latStatus">Connecting...</div>
+              </div>
+            </div>
+
+            <!-- 3D Learning Right Widgets -->
+            <div id="modelRight" class="hidden" style="display:flex;flex-direction:column;gap:20px">
+              <div class="card">
+                <div class="widget-title">Model controls</div>
+                <div class="widget-sub">Interact with the shared object.</div>
+                <div style="font-size:12px;font-weight:700;margin-top:8px">Rotation</div>
+                <div class="ctrl-grid-2">
+                  <button class="ctrl-secondary" onclick="sendObj('rotate', -1)">↶ Rotate</button>
+                  <button class="ctrl-secondary" onclick="sendObj('rotate', 1)">↷ Rotate</button>
+                </div>
+                <div style="font-size:12px;font-weight:700">Scale</div>
+                <button class="ctrl-secondary" style="width:100%;margin-top:8px" onclick="sendObj('reset')">Reset size</button>
+              </div>
+
+              <div class="card">
+                <div class="widget-title">What to notice</div>
+                <div class="widget-sub">Observe how devices connect.</div>
+                <ul class="bullet-clean">
+                  <li>Central router</li>
+                  <li>Switch connection</li>
+                  <li>End devices</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECONDARY TAB VIEWS -->
+      <div id="secondaryView" class="hidden"></div>
+    </main>
+  </div>
+
+  <script>
+    // ================= AUTH & SESSION STATE =================
+    let currentUser = { name: '', short: '', initial: '', code: 'CSC712', role: 'student' };
+    let ws = null;
+    let poseTimer = null, pingTimer = null;
+    const avatars = {};
+    const peerNames = {};
+    const peerRoles = {};
+    let slideNo = 0;
+    let slides = [{ title: 'COMPUTER NETWORKING', bullets: ["Today's topic: The OSI Model", 'Understand the seven network layers'] }];
+    let activeTab = 'classroom';
+
+    document.getElementById('roleInput').addEventListener('change', e => {
+      document.getElementById('lecturerPasswordField').classList.toggle('hidden', e.target.value !== 'lecturer');
+    });
+    document.getElementById('loginForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const role = document.getElementById('roleInput').value;
+      enterApp(document.getElementById('nameInput').value, document.getElementById('codeInput').value, role, document.getElementById('lecturerPasswordInput').value);
+    });
+    function enterApp(displayName, classCode, role, lecturerPassword) {
+      const cleanName = displayName.trim();
+      const parts = cleanName.split(/\s+/);
+      currentUser = { name: cleanName, short: parts[parts.length - 1] || cleanName, initial: cleanName[0].toUpperCase(), code: classCode.trim().toUpperCase(), role };
+      document.getElementById('sbName').textContent = currentUser.name;
+      document.getElementById('sbInitial').textContent = currentUser.initial;
+      document.getElementById('topName').textContent = currentUser.short;
+      document.getElementById('topInitial').textContent = currentUser.initial;
+      document.querySelector('.sb-user .urole').textContent = role === 'lecturer' ? 'Lecturer' : 'Student';
+      document.getElementById('loginError').textContent = '';
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('appShell').style.display = 'flex';
+      renderParticipants(); initRealtime(lecturerPassword);
+    }
+    document.getElementById('logoutBtn').addEventListener('click', () => { if (ws) ws.close(); location.reload(); });
+    document.getElementById('liveChatForm').addEventListener('submit', e => {
+      e.preventDefault(); const input = document.getElementById('liveChatInput'); const message = input.value.trim();
+      if (!message || !ws || ws.readyState !== WebSocket.OPEN) return;
+      ws.send(JSON.stringify({ t: 'chat', message })); input.value = '';
+    });
+    function appendChatMessage(m) {
+      const box = document.getElementById('liveChatMessages'); if (!box) return;
+      const item = document.createElement('div'); item.className = m.id === myId ? 'msg-me' : 'msg-ai';
+      const who = document.createElement('strong'); who.textContent = `${m.name} (${m.role})`;
+      const body = document.createElement('div'); body.textContent = m.message;
+      const time = document.createElement('small'); time.textContent = new Date(m.at || Date.now()).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+      item.append(who, body, time); box.appendChild(item); box.scrollTop = box.scrollHeight;
+    }
+    let myId = null;
+
+    // ================= NAVIGATION & TABS =================
+    document.querySelectorAll('.nav-item').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+
+      const spatialView = document.getElementById('spatialView');
+      const secondaryView = document.getElementById('secondaryView');
+      const titleEl = document.getElementById('pageTitle');
+      const subEl = document.getElementById('pageSub');
+
+      const isSpatial = tab === 'classroom' || tab === '3d';
+      spatialView.classList.toggle('hidden', !isSpatial);
+      secondaryView.classList.toggle('hidden', isSpatial);
+
+      if (isSpatial) {
+        const is3D = tab === '3d';
+        titleEl.textContent = is3D ? 'Interactive 3D Learning' : 'Main Virtual Classroom';
+        subEl.textContent = is3D
+          ? 'Explore a networking concept using a shared interactive model.'
+          : 'Your shared learning space \u2022 Computer Networking';
+
+        document.getElementById('classroomCardHeader').classList.toggle('hidden', is3D);
+        document.getElementById('modelCardHeader').classList.toggle('hidden', !is3D);
+        document.getElementById('classroomBottom').classList.toggle('hidden', is3D);
+        document.getElementById('modelNote').classList.toggle('hidden', !is3D);
+        document.getElementById('classroomRight').classList.toggle('hidden', is3D);
+        document.getElementById('modelRight').classList.toggle('hidden', !is3D);
+        document.getElementById('slideHud').classList.toggle('hidden', is3D);
+
+        // Toggle 3D scene objects between Classroom view and 3D Topology view
+        document.getElementById('board').setAttribute('visible', !is3D);
+        document.getElementById('sharedCube').setAttribute('visible', !is3D);
+        document.getElementById('networkModel').setAttribute('visible', is3D);
+        return;
+      }
+
+      if (tab === 'slides') {
+        titleEl.textContent = 'Lecture Slides';
+        subEl.textContent = 'Synchronised presentation deck \u2022 Controlled across all connected learners';
+        renderSlideDeckTab();
+      } else if (tab === 'tutor') {
+        titleEl.textContent = 'AI Networking Tutor';
+        subEl.textContent = 'Ask questions about OSI layers, routers, switches, and protocols';
+        renderTutorTab();
+      } else if (tab === 'quiz') {
+        titleEl.textContent = 'Concept Check Quiz';
+        subEl.textContent = 'Test your understanding of today\'s computer networking lesson';
+        renderQuizTab();
+      } else if (tab === 'analytics') {
+        titleEl.textContent = 'Learning & Session Analytics';
+        subEl.textContent = 'Real-time WebSocket telemetry and classroom participation';
+        renderAnalyticsTab();
+      } else if (tab === 'video') {
+        titleEl.textContent = 'Video Learning';
+        subEl.textContent = 'Recorded walkthroughs on network topologies and packet routing';
+        secondaryView.innerHTML = `
+          <div class="subpage-card">
+            <h3 style="margin-bottom:8px">Module 1: How Routers and Switches Connect</h3>
+            <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Companion video for the 3D Network Topology model.</p>
+            <div style="background:var(--navy);color:#fff;border-radius:12px;padding:48px;text-align:center">
+              <div style="font-size:18px;font-weight:700;margin-bottom:8px">COMPUTER NETWORKING • VIDEO LESSON</div>
+              <p style="font-size:13px;color:#cbd5e1;margin-bottom:18px">Switch to the 3D Learning tab at any time to manipulate the live topology with classmates.</p>
+              <button class="ctrl-primary" onclick="switchTab('3d')">Open 3D Topology Model</button>
+            </div>
+          </div>`;
+      }
+    }
+
+    // ================= PARTICIPANTS LIST =================
+    function colorFor(id) {
+      const palette = ['#6c8ef2', '#4bc0c8', '#eeb462', '#d982b5', '#829ab1'];
+      return palette[id % palette.length];
+    }
+
+    function renderParticipants() {
+      const list = document.getElementById('participantList'); if (!list) return;
+      const entries = Object.entries(peerNames);
+      document.getElementById('countLabel').textContent = `${entries.length + (myId ? 1 : 0)} participants in this room`;
+      const makeRow = (id, name, role, own) => `<div class="p-row"><div class="p-left"><div class="p-dot" style="background:${colorFor(Number(id)||1)}"></div><span>${escapeHtml(name)}</span><small style="color:var(--muted);font-weight:400">${role === 'lecturer' ? 'Lecturer' : 'Student'}</small></div>${own ? '<span class="you-badge">YOU</span>' : ''}</div>`;
+      list.innerHTML = (myId ? makeRow(myId, currentUser.name, currentUser.role, true) : '') + entries.map(([id,name]) => makeRow(id,name,peerRoles[id] || 'student',false)).join('');
+    }
+    function escapeHtml(value) { return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+    // ================= SLIDE CANVAS RENDERER =================
+    function wrap(g, text, maxWidth) {
+      const words = text.split(' ');
+      const lines = [];
+      let line = '';
+      for (const w of words) {
+        const test = line ? line + ' ' + w : w;
+        if (g.measureText(test).width > maxWidth && line) { lines.push(line); line = w; }
+        else line = test;
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    function drawSlide() {
+      const c = document.getElementById('slideCanvas');
+      const g = c.getContext('2d');
+      const s = slides[slideNo] || { title: '', bullets: [] };
+      g.fillStyle = '#ffffff';
+      g.fillRect(0, 0, c.width, c.height);
+      g.fillStyle = '#2563eb';
+      g.fillRect(0, 0, c.width, 14);
+      g.textAlign = 'left';
+      g.textBaseline = 'top';
+
+      g.fillStyle = '#0e1738';
+      g.font = 'bold 52px sans-serif';
+      let y = 64;
+      for (const l of wrap(g, s.title, c.width - 140)) { g.fillText(l, 70, y); y += 64; }
+      y += 24;
+
+      g.font = '36px sans-serif';
+      for (const b of s.bullets) {
+        g.fillStyle = '#2563eb';
+        g.fillText('\u2022', 80, y);
+        g.fillStyle = '#334155';
+        for (const l of wrap(g, b, c.width - 220)) { g.fillText(l, 120, y); y += 48; }
+        y += 16;
+      }
+
+      g.fillStyle = '#94a3b8';
+      g.font = '24px sans-serif';
+      g.textAlign = 'right';
+      g.fillText(`${slideNo + 1} / ${slides.length}`, c.width - 50, c.height - 48);
+
+      const boardEl = document.querySelector('#board');
+      const mesh = boardEl && boardEl.getObject3D('mesh');
+      if (mesh && mesh.material.map) mesh.material.map.needsUpdate = true;
+    }
+
+    function setSlide(n) {
+      slideNo = Math.min(Math.max(n, 0), slides.length - 1);
+      document.getElementById('slideNo').textContent = `Slide ${slideNo + 1}/${slides.length}`;
+      drawSlide();
+      if (activeTab === 'slides') renderSlideDeckTab();
+    }
+
+    function go(d) {
+      if (currentUser.role !== 'lecturer') { alert('Only the lecturer can control the lecture slides.'); return; }
+      if (!ws || ws.readyState !== 1) return;
+      ws.send(JSON.stringify({ t: 'slide', n: Math.min(Math.max(slideNo + d, 0), slides.length - 1) }));
+    }
+
+    // ================= 3D AVATARS & SHARED OBJECT =================
+    function avatar(id) {
+      if (avatars[id]) return avatars[id];
+      const e = document.createElement('a-sphere');
+      e.setAttribute('radius', 0.24);
+      e.setAttribute('color', colorFor(id));
+      const nose = document.createElement('a-cone');
+      nose.setAttribute('radius-bottom', 0.08);
+      nose.setAttribute('radius-top', 0);
+      nose.setAttribute('height', 0.24);
+      nose.setAttribute('rotation', '-90 0 0');
+      nose.setAttribute('position', '0 0 -0.28');
+      nose.setAttribute('color', '#ffffff');
+      e.appendChild(nose);
+      document.querySelector('#others').appendChild(e);
+      avatars[id] = e;
+      return e;
+    }
+
+    function setPose(id, p, r, name) {
+      if (name && peerNames[id] !== name) {
+        peerNames[id] = name;
+        renderParticipants();
+      }
+      const e = avatar(id);
+      e.object3D.position.set(p.x, p.y, p.z);
+      e.object3D.rotation.set(r.x, r.y, r.z);
+    }
+
+    function setObj(o) {
+      const cube = document.getElementById('sharedCube');
+      const net = document.getElementById('networkModel');
+      const rad = (o.ry * Math.PI) / 180;
+      const sc = o.scale || 1;
+
+      cube.object3D.rotation.y = rad;
+      cube.object3D.scale.set(sc, sc, sc);
+      cube.setAttribute('color', `hsl(${o.hue}, 75%, 52%)`);
+
+      net.object3D.rotation.y = rad;
+      net.object3D.scale.set(sc, sc, sc);
+    }
+
+    function sendObj(action, dir) {
+      if (ws && ws.readyState === 1) {
+        ws.send(JSON.stringify({ t: 'obj', action, dir }));
+      }
+    }
+
+    // ================= REALTIME WEBSOCKET INIT =================
+    function initRealtime(lecturerPassword) {
+      if (ws) return;
+      const cam = document.querySelector('#cam');
+      cam.setAttribute('position', `${(Math.random() * 4 - 2).toFixed(2)} 1.6 ${(0.8 + Math.random() * 1.2).toFixed(2)}`);
+      document.getElementById('sharedCube').addEventListener('click', () => sendObj('rotate', 1));
+      document.getElementById('networkModel').addEventListener('click', () => sendObj('rotate', 1));
+      const slidesReady = fetch('/slides.json').then(r => r.json()).then(s => { slides = s; }).catch(() => {});
+      const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+      ws = new WebSocket(`${proto}://${location.host}`);
+      ws.onmessage = async ev => {
+        await slidesReady; const m = JSON.parse(ev.data);
+        if (m.t === 'hello') { myId = m.id; }
+        else if (m.t === 'error') { document.getElementById('loginError').textContent = m.msg; document.getElementById('appShell').style.display='none'; document.getElementById('loginScreen').style.display='flex'; if (ws) ws.close(); ws = null; }
+        else if (m.t === 'init') {
+          myId = m.id; currentUser.role = m.role;
+          m.users.forEach(([id,u]) => { peerNames[id] = u.name; peerRoles[id] = u.role || 'student'; if (u.p && u.r) setPose(id,u.p,u.r,u.name); });
+          renderParticipants(); setSlide(m.slide); setObj(m.obj);
+        } else if (m.t === 'join') { peerNames[m.id] = m.name; peerRoles[m.id] = m.role; if (m.p && m.r) setPose(m.id,m.p,m.r,m.name); renderParticipants(); }
+        else if (m.t === 'pose') setPose(m.id,m.p,m.r,m.name);
+        else if (m.t === 'slide') setSlide(m.n);
+        else if (m.t === 'obj') setObj(m.obj);
+        else if (m.t === 'chat') appendChatMessage(m);
+        else if (m.t === 'leave') { if (avatars[m.id]) { avatars[m.id].remove(); delete avatars[m.id]; } delete peerNames[m.id]; delete peerRoles[m.id]; renderParticipants(); }
+        else if (m.t === 'pong') { const ms = Math.max(1, Math.round(performance.now() - m.ts)); document.getElementById('latVal').textContent = `${ms} ms`; document.getElementById('latStatus').textContent = ms < 100 ? 'Good connection' : 'Moderate latency'; }
+      };
+      ws.onopen = () => {
+        ws.send(JSON.stringify({ t:'join', name:currentUser.name, role:currentUser.role, roomId:currentUser.code, lecturerPassword }));
+        poseTimer = setInterval(() => { if (ws.readyState !== 1) return; const p=cam.object3D.position,r=cam.object3D.rotation; ws.send(JSON.stringify({t:'pose',p:{x:p.x,y:p.y,z:p.z},r:{x:r.x,y:r.y,z:r.z}})); }, 100);
+        pingTimer = setInterval(() => { if (ws.readyState === 1) ws.send(JSON.stringify({t:'ping',ts:performance.now()})); },1000);
+      };
+      ws.onclose = () => { clearInterval(poseTimer); clearInterval(pingTimer); };
+      const scene = document.querySelector('a-scene');
+      const onSceneReady = async () => { await slidesReady; setSlide(slideNo); };
+      if (scene.hasLoaded) onSceneReady(); else scene.addEventListener('loaded', onSceneReady);
+    }
+
+    // ================= SECONDARY TAB RENDERERS =================
+    function renderSlideDeckTab() {
+      const s = slides[slideNo] || { title: '', bullets: [] };
+      document.getElementById('secondaryView').innerHTML = `
+        <div class="subpage-card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong>Slide ${slideNo + 1} of ${slides.length}</strong>
+            <div style="display:flex;gap:8px">
+              <button class="ctrl-secondary" onclick="go(-1)">← Previous</button>
+              <button class="ctrl-primary" onclick="go(1)">Next →</button>
+            </div>
+          </div>
+          <div class="slide-deck-preview">
+            <div class="slide-sheet">
+              <h2 style="font-size:24px;color:var(--navy);margin-bottom:18px">${s.title}</h2>
+              <ul class="bullet-clean" style="font-size:16px">
+                ${s.bullets.map((b) => `<li>${b}</li>`).join('')}
+              </ul>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderTutorTab() {
+      document.getElementById('secondaryView').innerHTML = `
+        <div class="subpage-card">
+          <div class="chat-box" id="chatBox">
+            <div class="msg-ai">Hi ${currentUser.name}! Ask me anything about the OSI Model, Routers, Switches, or how this WebXR classroom syncs state.</div>
+          </div>
+          <form onsubmit="askTutor(event)" style="display:flex;gap:10px">
+            <input id="tutorInput" type="text" placeholder="e.g., What is the difference between a router and a switch?"
+                   style="flex:1;padding:11px 14px;border:1px solid var(--border);border-radius:10px">
+            <button type="submit" class="ctrl-primary">Send</button>
+          </form>
+        </div>`;
+    }
+
+    function askTutor(e) {
+      e.preventDefault();
+      const input = document.getElementById('tutorInput');
+      const q = input.value.trim();
+      if (!q) return;
+      const box = document.getElementById('chatBox');
+      box.innerHTML += `<div class="msg-me">${q}</div>`;
+      input.value = '';
+
+      let reply = 'In a computer network, switches connect local devices (PC 01, PC 02) at Layer 2 using MAC addresses, while routers forward packets between different networks at Layer 3 using IP addresses.';
+      if (/osi/i.test(q)) reply = 'The OSI model divides networking into 7 layers: Physical, Data Link, Network, Transport, Session, Presentation, and Application.';
+      else if (/websocket|sync|latency/i.test(q)) reply = 'This Spatial Classroom streams your 3D camera pose at 20 Hz over WebSockets and measures round-trip time (RTT) every second via ping/pong frames.';
+
+      box.innerHTML += `<div class="msg-ai">${reply}</div>`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderQuizTab() {
+      document.getElementById('secondaryView').innerHTML = `
+        <div class="subpage-card">
+          <h3 style="margin-bottom:12px">Quick Check: Network Topology</h3>
+          <p style="font-size:14px;margin-bottom:16px">Which device in the 3D topology connects separate IP networks together?</p>
+          <div style="display:flex;flex-direction:column;gap:10px;max-width:420px">
+            <button class="ctrl-secondary" style="text-align:left" onclick="this.style.borderColor='#10b981';this.textContent='✓ Router (Correct — Layer 3 routing)'">A. Router</button>
+            <button class="ctrl-secondary" style="text-align:left" onclick="this.style.borderColor='#ef4444'">B. Patch Cable</button>
+            <button class="ctrl-secondary" style="text-align:left" onclick="this.style.borderColor='#ef4444'">C. End Host (PC 01)</button>
+          </div>
+        </div>`;
+    }
+
+    function renderAnalyticsTab() {
+      const peers = Object.keys(peerNames).length + 1;
+      document.getElementById('secondaryView').innerHTML = `
+        <div class="subpage-card">
+          <h3 style="margin-bottom:16px">Live Session Telemetry</h3>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+            <div class="card"><div class="widget-sub">Active Learners</div><div style="font-size:28px;font-weight:800">${peers}</div></div>
+            <div class="card"><div class="widget-sub">Pose Stream Rate</div><div style="font-size:28px;font-weight:800">20 Hz</div></div>
+            <div class="card"><div class="widget-sub">Current Slide</div><div style="font-size:28px;font-weight:800">${slideNo + 1} / ${slides.length}</div></div>
+          </div>
+        </div>`;
+    }
+  </script>
+</body>
+</html>
